@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the accompanying manuscript."
+title: "The limits of OptCOV for camera scheduling"
+type: software
+license: CC-BY-4.0
+authors:
+  - family-names: "Denktaş"
+    given-names: "Köksal Berkay"
+    orcid: "https://orcid.org/0009-0008-9261-1007"
+version: "1.0.0"
+repository-code: "https://github.com/KoksalBerkay/optcov-camera-scheduling"
+preferred-citation:
+  type: unpublished
+  title: "The limits of OptCOV for camera scheduling"
+  authors:
+    - family-names: "Denktaş"
+      given-names: "Köksal Berkay"
+      orcid: "https://orcid.org/0009-0008-9261-1007"
+  year: 2026
+  doi: "10.5281/zenodo.25377550"

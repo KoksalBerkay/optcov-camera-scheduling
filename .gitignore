@@ -1,0 +1,13 @@
+/.private/
+/AGENTS.md
+/RESEARCH.md
+/REVIEW.md
+/LITERATURE.md
+.DS_Store
+__pycache__/
+*.olean
+*.ilean
+*.aux
+*.log
+*.out
+*.synctex.gz

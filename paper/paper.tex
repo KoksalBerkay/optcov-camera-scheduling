@@ -1,0 +1,156 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={The limits of OptCOV for camera scheduling},pdfauthor={K\"oksal Berkay Denkta\c{s}}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\title[The limits of OptCOV]{The limits of OptCOV for camera scheduling}
+\author{K\"oksal Berkay Denkta\c{s}}
+\thanks{ORCID: \href{https://orcid.org/0009-0008-9261-1007}{0009-0008-9261-1007}.}
+\subjclass[2020]{68W27, 60G40, 90B15}
+\keywords{Camera scheduling, network lifetime, online allocation, max flow, negative binomial distribution}
+\begin{document}
+\raggedbottom
+\begin{abstract}
+OptCOV schedules a battery-powered camera by comparing the energy available to each view, divided by its request probability. I give an exact three-camera instance in which the rule selects an action with strictly smaller expected lifetime, both under the box approximation and under the camera process. Its worst-case approximation ratio for the latter objective is zero, even with uniform requests and equally sized batteries. When all batteries in a fixed network are scaled by a factor \(K\), a stationary allocation computed by max flow achieves the leading optimal expected lifetime with an error of order at most \(\sqrt K\). The box model has a valid leading-order lifetime estimate of its own.
+\end{abstract}
+\maketitle
+
+\section{Model and question}
+At each discrete step a view \(i\) is requested with probability \(p_i>0\), independently of earlier requests. A fixed nonempty set \(N(i)\) of cameras can provide that view. The policy sees the request and selects one of those cameras with positive remaining charge. That service costs one unit of charge. The network lifetime counts services through and including the one that first leaves any view without a charged camera. Charges are nonnegative integers, and the lifetime is zero whenever a view already lacks a charged camera. The fixed set of serviceable views is also the set whose coverage must be preserved.
+
+Yu and Sharma presented the scheduling approach in 2008 and conjectured its optimality in the 2009 conference paper \cite{Slides,YS09}. Their 2010 treatment derives the rule from an approximated box lifetime and connects the uniform-request case to an earlier coverage heuristic of Soro and Heinzelman \cite{YS10,SH05}. I examine the rule in the fixed-coverage, unit-cost model. The counterexample and worst-case family arise because views can compete for the same camera batteries.
+
+For remaining camera charges \(w_j\), put \(m_i=\sum_{j\in N(i)}w_j\). The box approximation draws the same view sequence, decreases only the requested box by one, and stops when the first box empties. Let \(B(m)\) be its expected lifetime. For a requested view \(a\), each candidate is a charged camera \(j\in N(a)\). Its updated box capacity is \(m_i^{(j)}=m_i-\mathbf{1}_{j\in N(i)}\). OptCOV maximizes \(\min_i m_i^{(j)}/p_i\). When no candidate covers a view attaining the current minimum of \(m_i/p_i\), the fallback instead maximizes \(\min_{i:\,j\in N(i)}m_i^{(j)}/p_i\), evaluating only the views covered by the candidate. These are the rules of \cite[Eqs.~(24)--(25)]{YS09} and \cite[Eqs.~(18)--(19)]{YS10}.
+
+The minimum box ratio is the leading-order estimate already studied by Yu and Sharma \cite[Eq.~(17)]{YS10}. A simple deviation bound makes the scale of its error explicit. Let \(T_i\) be the time of the \(m_i\)-th request for view \(i\), with mean \(\mu_i=m_i/p_i\) and variance \(m_i(1-p_i)/p_i^2\). The box lifetime is \(\min_i T_i\). Writing \(a=\min_i\mu_i\), I obtain
+\[
+ 0\le a-B(m)\le\sum_i \E(\mu_i-T_i)_+
+       \le \frac12\sum_i \frac{\sqrt{m_i(1-p_i)}}{p_i}.
+\]
+For the first bound use \(a\le\mu_i\) for every \(i\). For the second, \(\E(\mu_i-T_i)_+=\tfrac12\E|T_i-\mu_i|\) because \(T_i-\mu_i\) has mean zero. Cauchy--Schwarz then bounds the absolute deviation by the standard deviation. The argument uses only the marginal negative binomial laws.
+
+\section{A three-camera action reversal}
+Take views \(A,B,C,D\) with probabilities \((1,1,3,2)/7\). The three cameras cover \(AB\), \(AC\), and \(D\), with charges \(2,3,1\). Suppose the current request is \(A\). The untouched view \(D\) is the unique bottleneck for the global score, so the printed fallback applies. The two actions have the following values:
+\[
+\begin{array}{lcc}
+\toprule
+ & \text{choose }AB & \text{choose }AC\\
+\midrule
+\text{updated box capacities}&(4,1,3,1)&(4,2,2,1)\\
+\text{global surrogate score}&7/2&7/2\\
+\text{fallback score}&7&14/3\\
+\text{exact expected box lifetime}&239848/117649&251300/117649\\
+\text{optimal operational continuation}&93/49&2\\
+\bottomrule
+\end{array}
+\]
+OptCOV chooses \(AB\) strictly, while \(AC\) is strictly better in either exact comparison.
+
+A box prefix of length \(t\) survives if its request count in each view is below that view's capacity. For capacity vector \(m\), the total surviving weight at length \(t\) is the sum of the multinomial weights \(t!\prod_i c_i^{u_i}/u_i!\) over vectors with \(\sum_i u_i=t\) and \(0\le u_i<m_i\), where \(c=(1,1,3,2)\). This is the finite tail-sum calculation for the box expectation. The two actions have these surviving weights for \(t=0,\ldots,5\):
+\[
+ (1,4,16,37,66,90),\qquad (1,5,15,31,52,60).
+\]
+No prefix of length six survives. Divide the \(t\)-th total by \(7^t\) and sum to get the expectations.
+
+For the operational experiment let \(V(b,c)\) be the optimal remaining lifetime when the two shared cameras have charges \(b,c\) and the dedicated camera for \(D\) still has one unit. If \(b=0\) or \(c=0\), a view is already lost. Otherwise the Bellman recursion is
+\[
+ V(b,c)=1+\frac{V(b-1,c)+3V(b,c-1)
+                +\max\{V(b-1,c),V(b,c-1)\}}{7}.
+\]
+An arrival of \(D\) ends coverage immediately after its service, so it contributes zero continuation. An arrival of \(A\) lets the policy choose the better successor. Evaluating the recursion gives \(V(1,3)=93/49\) and \(V(2,2)=2\). The comparison counts only future services; the current \(A\) service is common to both. Before seeing the first request, the same Bellman recursion at charges \((2,3,1)\) gives \(828/343\) for the optimal policy. Replacing the maximum at an \(A\)-arrival by the successor chosen by OptCOV, with ties resolved in the listed camera order, gives \(823/343\).
+
+\section{An asymptotically optimal allocation}
+Shared coverages make several views compete for one pool of battery units. The leading lifetime is governed by the most restrictive set of views. Whereas the original paper uses the single-view ratios to allocate batteries at deployment \cite[Sec.~V]{YS10}, the cut characterization below schedules requests for a given battery allocation. In a fixed finite network, give camera \(j\) charge \(b_j=\lfloor K w_j\rfloor\) with \(w_j>0\). For nonempty sets \(I\) of views write \(p(I)=\sum_{i\in I}p_i\) and \(N(I)=\bigcup_{i\in I}N(i)\). Define
+\[
+ t_*=\min_{\varnothing\ne I}\frac{\sum_{j\in N(I)}w_j}{p(I)}.
+\]
+
+\begin{theorem}\label{thm:flow}
+The optimal expected operational lifetime is \(Kt_*+O(\sqrt K)\) as \(K\to\infty\), for the fixed network and request law. A stationary randomized allocation computed from a single feasible max-flow allocation attains the lower bound. The error constant may depend on the fixed network and request probabilities. The same expected optimum is obtained when policies must be deterministic.
+\end{theorem}
+\begin{proof}
+For the last assertion, fixing the private random choices over the finite charge horizon expresses a randomized policy as a mixture of deterministic policies, one of which achieves at least the mixture expectation.
+
+Every arrival in \(I\) consumes one unit from \(N(I)\). Once \(\sum_{j\in N(I)}b_j\) such requests arrive, that cut has exhausted its capacity unless an earlier coverage loss intervened. The arrival time has negative binomial mean \(\sum_{j\in N(I)}b_j/p(I)\), so a minimizing cut bounds the expected lifetime from above by \(Kt_*\).
+
+For the lower bound the cut condition gives a feasible flow with \(x_{ij}\ge0\), supported on allowed pairs, satisfying
+\[
+  \sum_{j\in N(i)}x_{ij}=p_i,\qquad
+  r_j:=\sum_i x_{ij}\le w_j/t_*.
+\]
+Indeed, send \(p_i\) units from the source to each view, give each view-to-camera arc capacity at least one, and give each camera-to-sink arc capacity \(w_j/t_*\). By max-flow min-cut \cite{Flow}, feasibility of the total flow one reduces to \(p(I)\le \sum_{j\in N(I)}w_j/t_*\) for every \(I\), which is the defining inequality for \(t_*\).
+
+On arrival of view \(i\), choose camera \(j\) with probability \(x_{ij}/p_i\), independently between arrivals conditional on their views. Consider this infinite planned sequence, even past the eventual stopping point. For every \(j\) of positive load, let \(\tau_j\) be the time of its \(b_j\)-th planned request. For \(K\) large enough each camera starts positive. Follow the planned choices until one camera empties; after that, if a planned choice is unavailable while full coverage remains, choose the first eligible charged camera in a fixed order. All planned choices through \(\min_{r_j>0}\tau_j\) are feasible, so the network lifetime is at least this minimum. For a camera of positive load,
+\[
+ \E \tau_j=b_j/r_j\ge Kt_*-1/r_j,\qquad
+ \operatorname{Var}(\tau_j)=b_j(1-r_j)/r_j^2.
+\]
+The individual negative binomial laws do not require the \(\tau_j\)'s to be independent. Using
+\[
+ \bigl(Kt_*-\min_j\tau_j\bigr)_+\le \sum_j (Kt_*-\tau_j)_+
+\]
+and taking expectations gives the lower bound explicitly: each summand is at most \(1/r_j+\sqrt{b_j(1-r_j)}/r_j\). The finitely many positive \(r_j\) are fixed independently of \(K\), giving \(Kt_*-O(\sqrt K)\) for the guaranteed horizon.
+\end{proof}
+
+The square-root error is sharp in general. With two equally likely views and two disjoint cameras of charge \(K\), the flow time is \(2K\), and there is no scheduling choice. Let \(S_t\) be the signed request-count difference on the infinite request stream. At the stopping time \(\tau\), \(2K-\tau=|S_\tau|\), so \(|S_{2K}|\le2|S_\tau|\). Since \(\E S_{2K}^2=2K\) and \(\E S_{2K}^4\le12K^2\), the contribution below threshold to the second moment is at most \(K\). Applying Cauchy--Schwarz to the remaining contribution yields \(K\le\sqrt{12K^2\Prb(|S_{2K}|\ge\sqrt K)}\). Consequently \(2K-\E\tau\ge\sqrt K/24\).
+
+\section{No positive worst-case approximation ratio}
+\begin{theorem}\label{thm:zero}
+The infimum, over finite instances, of the ratio of OptCOV's expected lifetime to the optimal expected lifetime is zero. This remains true for uniform requests, equal initial camera charges, and batteries that are arbitrarily large.
+\end{theorem}
+\begin{proof}
+The shared camera in the construction serves many frequently requested views as well as a smaller group of views with little dedicated energy. OptCOV spends the shared charge on the first group while the smaller group needs nearly all of it. Fix an integer \(k\ge3\), let \(s=k^2\), and take \(M=2s+k\) equiprobable views \(A_j,C_j\) for \(1\le j\le s\) and \(B_i\) for \(1\le i\le k\). Choose \(H\) a positive multiple of \(k\). Give the cameras the following initial charges:
+\[
+\begin{array}{lll}
+\toprule
+\text{camera} &\text{views covered} &\text{charge}\\
+\midrule
+D_j& A_j,C_j&2H\\
+S&\text{all }A_j\text{ and }B_i&kH\\
+P_i&B_i&H/k\\
+\bottomrule
+\end{array}
+\]
+
+While \(S\) has more than \(2H\) units, each request for \(A_j\) is served by \(S\) under OptCOV. To see this, as long as coverage remains, the current global minimum must occur at some \(C\) view: every \(A\) and \(B\) view has strictly more than \(2H\) coverage units and all request probabilities are equal. Using \(S\) leaves every covered view with at least \(2H\) units and preserves the global minimum. If \(C_j\) is a global bottleneck, using \(D_j\) strictly lowers the minimum. Otherwise no global bottleneck is covered by either candidate and the fallback applies. The score for \(S\) is at least \(2H\) in energy units; the score for \(D_j\) is at most \(2H-1\). These comparisons are strict regardless of other ties.
+
+The first phase ends no later than the arrival of \((k-2)H\) requests of type \(A\); some other requests may decrease \(S\) earlier. The expected phase length is at most \((k-2)HM/s\). After \(S\) reaches the threshold, the \(B\) views share at most \(2H+k(H/k)=3H\) units. Conditioned on the history at that threshold, future requests have the original i.i.d. law. The expected remaining lifetime is at most \(3HM/k\), the mean waiting time for \(3H\) requests of type \(B\). If the network dies in the first phase the remaining lifetime is zero. Hence the total expected lifetime divided by \(HM\) is at most
+\[
+ \frac{k-2}{k^2}+\frac3k<\frac4k .
+\]
+
+The total charge is \(H(M+1)\), and a balanced fractional allocation lasts that long in the associated flow problem. Each view consumes \(H(1+1/M)\) units over that horizon. Camera \(D_j\) covers that whole amount for \(C_j\) and assigns the remainder \(H(1-1/M)\) to \(A_j\). Thus \(S\) assigns \(2H/M\) to each \(A_j\). Each \(P_i\) contributes \(H/k\) to its \(B_i\); \(S\) supplies the remaining \(H(1+1/M)-H/k\) to that view. These assignments use exactly \(s(2H/M)+k[H(1+1/M)-H/k]=kH\) units from \(S\). Every camera respects its capacity and every view receives the required service. Theorem~\ref{thm:flow}, with scale \(K=H\) and \(k\) fixed, gives \(H(M+1)+O_k(\sqrt H)\) for the true optimum. Let \(H\) tend to infinity through multiples of \(k\), and then let \(k\) tend to infinity. The ratio tends to zero along a sequence of such instances.
+
+For the equal-battery claim, replace any camera of charge \(aH/k\), where \(a\) is an integer, by \(a\) cameras of charge \(H/k\) with the same coverage. Both OptCOV scores and coverage loss depend only on the aggregate remaining charge of each duplicate group. In the optimal policy, selecting the group can always be implemented by selecting any positive-charge copy. Thus neither the performance bound nor the optimal lifetime changes, and all individual batteries can be arbitrarily large. Prior to copying, all coverage sets in the construction are distinct. A rectangular block layout places \(A_j\) above \(C_j\) and extends the upper strip with the \(B_i\)'s: \(D_j\) is a vertical two-block field, \(S\) is that upper strip, and \(P_i\) covers a single block.
+\end{proof}
+
+\section*{Reproducibility and scope}
+Lean 4.36.0 checks the finite horizon, the Bellman bound for arbitrary deterministic history-dependent policies and its attainment in the three-camera model, the exact box comparisons, the global and fallback scores of the initial actions, and the conditional and unconditional operational comparisons under the full selection rule. The worst-case family, the general incidence model, and the stochastic flow theorem are proved in the manuscript. The Python checker independently computes the box tail sums and the optimal operational recursion, and checks the fractional capacities for 378 parameter choices. The computations use exact rational arithmetic.
+
+\section*{Use of AI tools}
+I used GPT 6.3 Astra (OpenAI) for literature search, proof exploration and checking, drafting and editing, and preparation of the finite verification code. I used OpenAI Codex for further literature checks, revisions to the exposition, and updates to the Lean companion.
+
+\begin{thebibliography}{5}
+\bibitem{Slides}
+C. Yu, \textit{Sensor scheduling and energy allocation for lifetime maximization in user-centric visual sensor networks}, University of Rochester, December 4, 2008.
+\href{https://hajim.rochester.edu/ece/sites/sensors/talks/ChaoSensorSche08.pdf#page=26}{Presentation slides}.
+\bibitem{YS09}
+C. Yu and G. Sharma, \textit{Sensor scheduling for lifetime maximization in user-centric sensor networks}, Visual Communications and Image Processing, Proceedings of SPIE \textbf{7257} (2009), 72570H.
+\href{https://doi.org/10.1117/12.807958}{doi:10.1117/12.807958}.
+\bibitem{YS10}
+C. Yu and G. Sharma, \textit{Camera scheduling and energy allocation for lifetime maximization in user-centric visual sensor networks}, IEEE Trans. Image Process. \textbf{19} (2010), no.~8, 2042--2055.
+\href{https://doi.org/10.1109/TIP.2010.2046794}{doi:10.1109/TIP.2010.2046794}.
+\bibitem{SH05}
+S. Soro and W. Heinzelman, \textit{On the coverage problem in video-based wireless sensor networks}, Second International Workshop on Broadband Advanced Sensor Networks, 2005.
+\href{https://doi.org/10.1109/ICBN.2005.1589704}{doi:10.1109/ICBN.2005.1589704}.
+\bibitem{Flow}
+L. R. Ford, Jr. and D. R. Fulkerson, \textit{Maximal flow through a network}, Canad. J. Math. \textbf{8} (1956), 399--404.
+\href{https://doi.org/10.4153/CJM-1956-045-5}{doi:10.4153/CJM-1956-045-5}.
+\end{thebibliography}
+\end{document}

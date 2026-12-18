@@ -1,0 +1,17 @@
+'OptCOVCore.spend_drops_one' depends on axioms: [propext, Quot.sound]
+'OptCOVCore.live_trail_le_stock' depends on axioms: [propext, Quot.sound]
+'OptCOVCore.coverage_live_agrees' depends on axioms: [propext, Quot.sound]
+'OptCOVCore.box_decrement_drops_one' depends on axioms: [propext, Quot.sound]
+'OptCOVCore.survival_zero_past_capacity' depends on axioms: [propext, Quot.sound]
+'OptCOVCore.exact_box_poststates' does not depend on any axioms
+'OptCOVCore.exact_box_prefixes' does not depend on any axioms
+'OptCOVCore.exact_box_zero_tail' depends on axioms: [propext, Quot.sound]
+'OptCOVCore.exact_box_comparison' does not depend on any axioms
+'OptCOVCore.exact_local_scores' does not depend on any axioms
+'OptCOVCore.every_policy_le_bellman' depends on axioms: [propext, Quot.sound]
+'OptCOVCore.best_policy_attains_bellman' depends on axioms: [propext]
+'OptCOVCore.exact_global_scores' does not depend on any axioms
+'OptCOVCore.optcov_selects_AB' does not depend on any axioms
+'OptCOVCore.exact_operational_postvalues' does not depend on any axioms
+'OptCOVCore.exact_ex_ante_values' does not depend on any axioms
+'OptCOVCore.optcov_strictly_suboptimal' depends on axioms: [propext]
